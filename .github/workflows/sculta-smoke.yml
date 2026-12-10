@@ -1,0 +1,65 @@
+name: Sculta 3D smoke test
+
+on:
+  push:
+    branches:
+      - experiment/sculta-lab
+    paths:
+      - ".github/workflows/sculta-smoke.yml"
+      - "sculta-trial/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sculta-wasm-smoke:
+    name: Run Sculta WASM engine (pinned release)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out trial files
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: ""
+
+      - name: Record toolchain
+        run: |
+          node --version
+          npm --version
+          npx --yes sculta-3d@0.4.6 --help
+
+      - name: Generate test geometry and export formats
+        working-directory: sculta-trial
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes sculta-3d@0.4.6 eval --strict --out flange.glb --render flange.png --draw flange.svg model.sculta
+          npx --yes sculta-3d@0.4.6 eval --strict --out flange.obj model.sculta
+          npx --yes sculta-3d@0.4.6 eval --strict --out flange.stl model.sculta
+          npx --yes sculta-3d@0.4.6 eval --strict --out flange.step model.sculta
+          npx --yes sculta-3d@0.4.6 eval --strict --out flange.3mf model.sculta
+          for file in flange.glb flange.png flange.svg flange.obj flange.stl flange.step flange.3mf; do
+            test -s "$file"
+            printf 'PASS: %s (%s bytes)\n' "$file" "$(wc -c < "$file")"
+          done
+
+      - name: Upload geometry and preview artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sculta-v0.4.6-smoke-test
+          path: |
+            sculta-trial/flange.glb
+            sculta-trial/flange.png
+            sculta-trial/flange.svg
+            sculta-trial/flange.obj
+            sculta-trial/flange.stl
+            sculta-trial/flange.step
+            sculta-trial/flange.3mf
+          if-no-files-found: warn
+          retention-days: 14
