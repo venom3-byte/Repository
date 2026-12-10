@@ -1,5 +1,164 @@
-flange = box(4, 2, 0.4)
-  | mat("brushed_steel", color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
-  | cut(cyl(0.5, 1))
-  | cut(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])
-section(flange, 0.0)
+units("m")
+
+def ring16(rx, ry) = [(rx * cos(2 * pi * i / 16), ry * sin(2 * pi * i / 16)) for i in range(16)]
+
+f16_fuselage = loft([
+  (-7.28, ring16(0.34, 0.34)),
+  (-6.85, ring16(0.50, 0.48)),
+  (-6.10, ring16(0.60, 0.58)),
+  (-4.70, ring16(0.66, 0.66)),
+  (-2.80, ring16(0.72, 0.72)),
+  (-0.80, ring16(0.74, 0.73)),
+  ( 1.20, ring16(0.72, 0.70)),
+  ( 3.00, ring16(0.66, 0.63)),
+  ( 4.80, ring16(0.54, 0.52)),
+  ( 6.20, ring16(0.36, 0.36)),
+  ( 7.28, ring16(0.13, 0.14)),
+  ( 7.42, ring16(0.035, 0.04))
+], segs=32)
+  | rot(-90, 0, 0)
+  | mat("F16_airframe_gray", color=(0.48, 0.53, 0.58), metallic=0.58, roughness=0.42)
+
+f16_main_wing = extrude2d([
+  (-0.86,  1.65),
+  (-4.72, -0.88),
+  (-4.62, -1.95),
+  (-0.92, -2.33),
+  ( 0.92, -2.33),
+  ( 4.62, -1.95),
+  ( 4.72, -0.88),
+  ( 0.86,  1.65)
+], -0.10, 0.10)
+  | mat("F16_wing_gray", color=(0.44, 0.49, 0.54), metallic=0.56, roughness=0.45)
+
+f16_horizontal_stabilizers = extrude2d([
+  (-0.34, -4.25),
+  (-2.28, -5.14),
+  (-2.12, -5.92),
+  (-0.30, -5.40),
+  ( 0.30, -5.40),
+  ( 2.12, -5.92),
+  ( 2.28, -5.14),
+  ( 0.34, -4.25)
+], -0.075, 0.075)
+  | mat("F16_tail_gray", color=(0.46, 0.51, 0.56), metallic=0.55, roughness=0.44)
+
+f16_vertical_fin = extrude2d([
+  (-0.10, -6.72),
+  (-1.72, -5.62),
+  (-1.28, -4.12),
+  (-0.10, -4.62)
+], -0.12, 0.12)
+  | rot(0, 90, 0)
+  | mat("F16_fin_gray", color=(0.43, 0.48, 0.53), metallic=0.56, roughness=0.43)
+
+f16_canopy = sphere(1, segs=28, rings=18)
+  | scale(0.62, 1.46, 0.59)
+  | move(0, 2.48, 0.57)
+  | mat("smoked_canopy", color=(0.055, 0.12, 0.18), metallic=0.32, roughness=0.18, alpha=0.88, transmission=0.22, ior=1.45)
+
+f16_canopy_frame = tube([
+  (0, 1.22, 0.83),
+  (0, 1.80, 1.00),
+  (0, 2.55, 1.13),
+  (0, 3.25, 0.99),
+  (0, 3.72, 0.80)
+], r=0.027)
+  | mat("canopy_frame", color=(0.24, 0.28, 0.31), metallic=0.72, roughness=0.30)
+
+f16_nose_radome = cone(0.26, 0.018, 0.78)
+  | rot(-90, 0, 0)
+  | move(0, 7.20, 0)
+  | mat("radome_gray", color=(0.37, 0.42, 0.47), metallic=0.42, roughness=0.52)
+
+f16_engine_nozzle = cyl(0.57, 0.48, axis=y, at=(0, -7.23, 0))
+  | mat("dark_titanium_nozzle", color=(0.16, 0.18, 0.20), metallic=0.88, roughness=0.30)
+
+f16_nozzle_lip = torus(0.51, 0.055, segs=32, rings=12)
+  | rot(-90, 0, 0)
+  | move(0, -7.47, 0)
+  | mat("nozzle_lip", color=(0.34, 0.37, 0.40), metallic=0.92, roughness=0.24)
+
+f16_exhaust_core = cyl(0.31, 0.12, axis=y, at=(0, -7.49, 0))
+  | mat("exhaust_core", color=(0.055, 0.065, 0.075), metallic=0.75, roughness=0.36)
+
+f16_intake_fairing = box(1.46, 1.40, 0.42, at=(0, -0.58, -0.49))
+  | mat("intake_fairing", color=(0.42, 0.47, 0.52), metallic=0.55, roughness=0.43)
+
+f16_intake_aperture = box(1.04, 0.86, 0.075, at=(0, -0.48, -0.735))
+  | mat("intake_dark", color=(0.025, 0.032, 0.04), metallic=0.15, roughness=0.66)
+
+f16_left_flaperon = extrude2d([
+  (-1.05, -1.48), (-4.48, -1.70), (-4.40, -1.91), (-1.02, -1.82)
+], -0.125, -0.095)
+  | mat("control_surface", color=(0.39, 0.44, 0.49), metallic=0.52, roughness=0.46)
+
+f16_right_flaperon = extrude2d([
+  (1.05, -1.48), (4.48, -1.70), (4.40, -1.91), (1.02, -1.82)
+], -0.125, -0.095)
+  | mat("control_surface", color=(0.39, 0.44, 0.49), metallic=0.52, roughness=0.46)
+
+f16_left_leading_root = extrude2d([
+  (-0.70, 1.18), (-1.65, 0.40), (-1.36, -0.82), (-0.82, -0.48)
+], -0.13, -0.10)
+  | mat("leading_edge_root", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.44)
+
+f16_right_leading_root = extrude2d([
+  (0.70, 1.18), (1.65, 0.40), (1.36, -0.82), (0.82, -0.48)
+], -0.13, -0.10)
+  | mat("leading_edge_root", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.44)
+
+f16_left_pylon_inner = box(0.18, 1.24, 0.28, at=(-1.75, -0.62, -0.25))
+  | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
+
+f16_right_pylon_inner = box(0.18, 1.24, 0.28, at=(1.75, -0.62, -0.25))
+  | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
+
+f16_left_pylon_outer = box(0.15, 0.94, 0.22, at=(-3.45, -1.16, -0.22))
+  | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
+
+f16_right_pylon_outer = box(0.15, 0.94, 0.22, at=(3.45, -1.16, -0.22))
+  | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
+
+f16_nose_gear_strut = cyl(0.055, 0.78, at=(0, 1.42, -0.98))
+  | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
+
+f16_nose_wheel = cyl(0.20, 0.15, axis=x, at=(0, 1.42, -1.39))
+  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+
+f16_nose_gear_door = box(0.42, 0.72, 0.045, at=(0, 1.48, -0.72))
+  | mat("gear_door", color=(0.48, 0.53, 0.58), metallic=0.52, roughness=0.47)
+
+f16_left_main_gear_strut = cyl(0.065, 0.80, at=(-0.98, -1.58, -0.98))
+  | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
+
+f16_right_main_gear_strut = cyl(0.065, 0.80, at=(0.98, -1.58, -0.98))
+  | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
+
+f16_left_main_wheel = cyl(0.31, 0.18, axis=x, at=(-1.18, -1.66, -1.39))
+  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+
+f16_right_main_wheel = cyl(0.31, 0.18, axis=x, at=(1.18, -1.66, -1.39))
+  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+
+f16_left_gear_door = box(0.72, 0.92, 0.055, at=(-0.75, -1.56, -0.68))
+  | mat("gear_door", color=(0.46, 0.51, 0.56), metallic=0.52, roughness=0.47)
+
+f16_right_gear_door = box(0.72, 0.92, 0.055, at=(0.75, -1.56, -0.68))
+  | mat("gear_door", color=(0.46, 0.51, 0.56), metallic=0.52, roughness=0.47)
+
+f16_left_airbrake_panel = extrude2d([
+  (-0.12, -4.76), (-0.72, -5.52), (-0.46, -5.78), (-0.08, -5.16)
+], 0.02, 0.055)
+  | mat("airbrake", color=(0.36, 0.41, 0.46), metallic=0.58, roughness=0.42)
+
+f16_right_airbrake_panel = extrude2d([
+  (0.12, -4.76), (0.72, -5.52), (0.46, -5.78), (0.08, -5.16)
+], 0.02, 0.055)
+  | mat("airbrake", color=(0.36, 0.41, 0.46), metallic=0.58, roughness=0.42)
+
+f16_dorsal_antenna = box(0.12, 0.42, 0.16, at=(0, -3.42, 0.68))
+  | mat("antenna_gray", color=(0.28, 0.32, 0.36), metallic=0.56, roughness=0.43)
+
+f16_probe = cyl(0.018, 0.52, axis=y, at=(0, 7.43, 0.04))
+  | mat("probe_steel", color=(0.28, 0.31, 0.34), metallic=0.85, roughness=0.25)
