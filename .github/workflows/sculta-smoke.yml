@@ -1,4 +1,4 @@
-name: Sculta 3D smoke test
+name: Sculta F-16C model build
 
 on:
   push:
@@ -13,53 +13,51 @@ permissions:
   contents: read
 
 jobs:
-  sculta-wasm-smoke:
-    name: Run Sculta WASM engine (pinned release)
+  build-f16c:
+    name: Build and verify F-16C with Sculta WASM
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out trial files
+      - name: Check out experiment branch
         uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: ""
 
-      - name: Record toolchain
+      - name: Confirm Sculta runtime
         run: |
           node --version
           npm --version
+          npx --yes sculta-3d@0.4.6 --version
           npx --yes sculta-3d@0.4.6 --help
 
-      - name: Generate test geometry and export formats
+      - name: Build watertight F-16C scene and export GLB
         working-directory: sculta-trial
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes sculta-3d@0.4.6 eval --strict --out flange.glb --render flange.png --draw flange.svg model.sculta
-          npx --yes sculta-3d@0.4.6 eval --strict --out flange.obj model.sculta
-          npx --yes sculta-3d@0.4.6 eval --strict --out flange.stl model.sculta
-          npx --yes sculta-3d@0.4.6 eval --strict --out flange.step model.sculta
-          npx --yes sculta-3d@0.4.6 eval --strict --out flange.3mf model.sculta
-          for file in flange.glb flange.png flange.svg flange.obj flange.stl flange.step flange.3mf; do
+          npx --yes sculta-3d@0.4.6 eval --strict --critique --scene --out F16C.glb model.sculta 2>&1 | tee build.log
+          npx --yes sculta-3d@0.4.6 render --scene --view iso --size 1200 --out F16C-iso.png model.sculta
+          npx --yes sculta-3d@0.4.6 render --scene --view top --size 1200 --out F16C-top.png model.sculta
+          npx --yes sculta-3d@0.4.6 draw --scene --out F16C-blueprint.svg model.sculta
+          for file in F16C.glb F16C-iso.png F16C-top.png F16C-blueprint.svg; do
             test -s "$file"
-            printf 'PASS: %s (%s bytes)\n' "$file" "$(wc -c < "$file")"
+            printf 'PASS: %s (%s bytes)\n' "$file" "$(wc -c < "$file")" | tee -a build.log
           done
 
-      - name: Upload geometry and preview artifacts
+      - name: Upload model and evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sculta-v0.4.6-smoke-test
+          name: sculta-f16c-build
           path: |
-            sculta-trial/flange.glb
-            sculta-trial/flange.png
-            sculta-trial/flange.svg
-            sculta-trial/flange.obj
-            sculta-trial/flange.stl
-            sculta-trial/flange.step
-            sculta-trial/flange.3mf
+            sculta-trial/model.sculta
+            sculta-trial/F16C.glb
+            sculta-trial/F16C-iso.png
+            sculta-trial/F16C-top.png
+            sculta-trial/F16C-blueprint.svg
+            sculta-trial/build.log
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
