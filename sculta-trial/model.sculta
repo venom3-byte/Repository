@@ -2,163 +2,203 @@ units("m")
 
 def ring16(rx, ry) = [(rx * cos(2 * pi * i / 16), ry * sin(2 * pi * i / 16)) for i in range(16)]
 
+# F-16C reference proportions: overall length about 15.0 m, span about 9.96 m.
+# Longitudinal axis: nose +Y, tail -Y. Lateral axis: X. Dorsal is +Z.
+
 f16_fuselage = loft([
-  (-7.28, ring16(0.34, 0.34)),
-  (-6.85, ring16(0.50, 0.48)),
-  (-6.10, ring16(0.60, 0.58)),
-  (-4.70, ring16(0.66, 0.66)),
-  (-2.80, ring16(0.72, 0.72)),
-  (-0.80, ring16(0.74, 0.73)),
-  ( 1.20, ring16(0.72, 0.70)),
-  ( 3.00, ring16(0.66, 0.63)),
-  ( 4.80, ring16(0.54, 0.52)),
-  ( 6.20, ring16(0.36, 0.36)),
-  ( 7.28, ring16(0.13, 0.14)),
-  ( 7.42, ring16(0.035, 0.04))
-], segs=32)
+  (-7.42, ring16(0.34, 0.34)),
+  (-7.05, ring16(0.43, 0.42)),
+  (-6.35, ring16(0.49, 0.48)),
+  (-5.10, ring16(0.53, 0.52)),
+  (-3.60, ring16(0.57, 0.56)),
+  (-2.00, ring16(0.61, 0.60)),
+  (-0.30, ring16(0.64, 0.62)),
+  ( 1.20, ring16(0.61, 0.59)),
+  ( 2.55, ring16(0.55, 0.54)),
+  ( 3.75, ring16(0.48, 0.47)),
+  ( 4.80, ring16(0.39, 0.39)),
+  ( 5.70, ring16(0.27, 0.28)),
+  ( 6.55, ring16(0.15, 0.16)),
+  ( 7.35, ring16(0.035, 0.04))
+], segs=40)
   | rot(-90, 0, 0)
-  | mat("F16_airframe_gray", color=(0.48, 0.53, 0.58), metallic=0.58, roughness=0.42)
+  | mat("F16_airframe_gray", color=(0.49, 0.54, 0.59), metallic=0.54, roughness=0.40)
 
+# Main trapezoidal wing: strong leading-edge sweep, rearward-swept trailing edge.
+# Half-span 4.98 m; planform area is close to the published 27.9 m2.
 f16_main_wing = extrude2d([
-  (-0.86,  1.65),
-  (-4.72, -0.88),
-  (-4.62, -1.95),
-  (-0.92, -2.33),
-  ( 0.92, -2.33),
-  ( 4.62, -1.95),
-  ( 4.72, -0.88),
-  ( 0.86,  1.65)
-], -0.10, 0.10)
-  | mat("F16_wing_gray", color=(0.44, 0.49, 0.54), metallic=0.56, roughness=0.45)
+  (-0.84,  1.55),
+  (-4.98, -2.28),
+  (-4.98, -3.56),
+  (-0.88, -2.82),
+  ( 0.88, -2.82),
+  ( 4.98, -3.56),
+  ( 4.98, -2.28),
+  ( 0.84,  1.55)
+], -0.11, 0.11)
+  | mat("F16_wing_gray", color=(0.45, 0.50, 0.55), metallic=0.55, roughness=0.43)
 
+# Blended leading-edge root extensions (LERX), kept low and close to the fuselage.
+f16_left_lerx = extrude2d([
+  (-0.48,  2.15),
+  (-1.62,  0.80),
+  (-1.46, -0.86),
+  (-0.72, -0.30)
+], -0.095, 0.095)
+  | mat("F16_lerx_gray", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.43)
+
+f16_right_lerx = extrude2d([
+  (0.48,  2.15),
+  (1.62,  0.80),
+  (1.46, -0.86),
+  (0.72, -0.30)
+], -0.095, 0.095)
+  | mat("F16_lerx_gray", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.43)
+
+# All-moving horizontal stabilators at the rear; total span approximately 5.58 m.
 f16_horizontal_stabilizers = extrude2d([
-  (-0.34, -4.25),
-  (-2.28, -5.14),
-  (-2.12, -5.92),
-  (-0.30, -5.40),
-  ( 0.30, -5.40),
-  ( 2.12, -5.92),
-  ( 2.28, -5.14),
-  ( 0.34, -4.25)
+  (-0.42, -4.72),
+  (-2.79, -5.48),
+  (-2.72, -6.45),
+  (-0.40, -5.96),
+  ( 0.40, -5.96),
+  ( 2.72, -6.45),
+  ( 2.79, -5.48),
+  ( 0.42, -4.72)
 ], -0.075, 0.075)
-  | mat("F16_tail_gray", color=(0.46, 0.51, 0.56), metallic=0.55, roughness=0.44)
+  | mat("F16_tail_gray", color=(0.46, 0.51, 0.56), metallic=0.54, roughness=0.42)
 
+# Single vertical fin and rudder.
 f16_vertical_fin = extrude2d([
-  (-0.10, -6.72),
-  (-1.72, -5.62),
-  (-1.28, -4.12),
-  (-0.10, -4.62)
+  (-0.10, -6.92),
+  (-1.84, -5.96),
+  (-1.73, -4.18),
+  (-0.10, -4.55)
 ], -0.12, 0.12)
   | rot(0, 90, 0)
-  | mat("F16_fin_gray", color=(0.43, 0.48, 0.53), metallic=0.56, roughness=0.43)
+  | mat("F16_fin_gray", color=(0.44, 0.49, 0.54), metallic=0.55, roughness=0.42)
 
-f16_canopy = sphere(1, segs=28)
-  | scale(0.62, 1.46, 0.59)
-  | move(0, 2.48, 0.57)
-  | mat("smoked_canopy", color=(0.055, 0.12, 0.18), metallic=0.32, roughness=0.18, alpha=0.88, transmission=0.22, ior=1.45)
+f16_rudder = extrude2d([
+  (-1.72, -5.02),
+  (-1.84, -5.96),
+  (-1.73, -4.18),
+  (-1.58, -4.54)
+], -0.135, -0.125)
+  | rot(0, 90, 0)
+  | mat("F16_rudder", color=(0.39, 0.44, 0.49), metallic=0.52, roughness=0.46)
 
-f16_canopy_frame = tube([
-  (0, 1.22, 0.83),
-  (0, 1.80, 1.00),
-  (0, 2.55, 1.13),
-  (0, 3.25, 0.99),
-  (0, 3.72, 0.80)
-], r=0.027)
-  | mat("canopy_frame", color=(0.24, 0.28, 0.31), metallic=0.72, roughness=0.30)
+# Raised single-seat bubble canopy.
+f16_canopy = sphere(1, segs=36)
+  | scale(0.54, 1.48, 0.52)
+  | move(0, 2.62, 0.63)
+  | mat("smoked_canopy", color=(0.045, 0.095, 0.14), metallic=0.30, roughness=0.17, alpha=0.90, transmission=0.18, ior=1.45)
 
-f16_nose_radome = cone(0.26, 0.018, 0.78)
+f16_canopy_frame_left = tube([
+  (-0.48, 1.38, 0.82),
+  (-0.50, 2.00, 1.02),
+  (-0.42, 2.75, 1.13),
+  (-0.25, 3.48, 0.98),
+  ( 0.00, 3.93, 0.78)
+], r=0.022)
+  | mat("canopy_frame", color=(0.23, 0.27, 0.30), metallic=0.72, roughness=0.30)
+
+f16_canopy_frame_right = tube([
+  (0.48, 1.38, 0.82),
+  (0.50, 2.00, 1.02),
+  (0.42, 2.75, 1.13),
+  (0.25, 3.48, 0.98),
+  (0.00, 3.93, 0.78)
+], r=0.022)
+  | mat("canopy_frame", color=(0.23, 0.27, 0.30), metallic=0.72, roughness=0.30)
+
+# Nose radome blends into the fuselage; only a small tip seam is added.
+f16_radome_seam = torus(0.145, 0.012, segs=28)
   | rot(-90, 0, 0)
-  | move(0, 7.20, 0)
-  | mat("radome_gray", color=(0.37, 0.42, 0.47), metallic=0.42, roughness=0.52)
+  | move(0, 6.55, 0)
+  | mat("radome_seam", color=(0.31, 0.35, 0.39), metallic=0.55, roughness=0.36)
 
-f16_engine_nozzle = cyl(0.57, 0.48, axis=y, at=(0, -7.23, 0))
-  | mat("dark_titanium_nozzle", color=(0.16, 0.18, 0.20), metallic=0.88, roughness=0.30)
+# Ventral chin intake, narrowed and integrated into the lower fuselage.
+f16_intake_fairing = box(1.25, 1.42, 0.24, at=(0, -0.42, -0.54))
+  | mat("intake_fairing", color=(0.43, 0.48, 0.53), metallic=0.52, roughness=0.42)
 
-f16_nozzle_lip = torus(0.51, 0.055, segs=32)
+f16_intake_lip = box(1.06, 1.12, 0.065, at=(0, -0.35, -0.685))
+  | mat("intake_lip", color=(0.34, 0.39, 0.44), metallic=0.48, roughness=0.48)
+
+f16_intake_aperture = box(0.92, 0.92, 0.045, at=(0, -0.28, -0.735))
+  | mat("intake_dark", color=(0.018, 0.024, 0.031), metallic=0.12, roughness=0.68)
+
+# Engine nozzle and concentric exhaust details.
+f16_engine_nozzle = cyl(0.49, 0.42, axis=y, at=(0, -7.25, 0))
+  | mat("dark_titanium_nozzle", color=(0.14, 0.16, 0.18), metallic=0.88, roughness=0.30)
+
+f16_nozzle_lip = torus(0.47, 0.045, segs=36)
   | rot(-90, 0, 0)
   | move(0, -7.47, 0)
   | mat("nozzle_lip", color=(0.34, 0.37, 0.40), metallic=0.92, roughness=0.24)
 
-f16_exhaust_core = cyl(0.31, 0.12, axis=y, at=(0, -7.49, 0))
-  | mat("exhaust_core", color=(0.055, 0.065, 0.075), metallic=0.75, roughness=0.36)
+f16_exhaust_core = cyl(0.29, 0.10, axis=y, at=(0, -7.48, 0))
+  | mat("exhaust_core", color=(0.045, 0.052, 0.060), metallic=0.76, roughness=0.34)
 
-f16_intake_fairing = box(1.46, 1.40, 0.42, at=(0, -0.58, -0.49))
-  | mat("intake_fairing", color=(0.42, 0.47, 0.52), metallic=0.55, roughness=0.43)
+f16_exhaust_petals = torus(0.39, 0.022, segs=36)
+  | rot(-90, 0, 0)
+  | move(0, -7.30, 0)
+  | mat("exhaust_petals", color=(0.25, 0.28, 0.31), metallic=0.90, roughness=0.28)
 
-f16_intake_aperture = box(1.04, 0.86, 0.075, at=(0, -0.48, -0.735))
-  | mat("intake_dark", color=(0.025, 0.032, 0.04), metallic=0.15, roughness=0.66)
-
+# Flaperons on the outer trailing portions of the main wings.
 f16_left_flaperon = extrude2d([
-  (-1.05, -1.48), (-4.48, -1.70), (-4.40, -1.91), (-1.02, -1.82)
-], -0.125, -0.095)
+  (-1.08, -2.74), (-4.66, -3.23), (-4.66, -3.48), (-1.10, -3.02)
+], -0.135, -0.105)
   | mat("control_surface", color=(0.39, 0.44, 0.49), metallic=0.52, roughness=0.46)
 
 f16_right_flaperon = extrude2d([
-  (1.05, -1.48), (4.48, -1.70), (4.40, -1.91), (1.02, -1.82)
-], -0.125, -0.095)
+  (1.08, -2.74), (4.66, -3.23), (4.66, -3.48), (1.10, -3.02)
+], -0.135, -0.105)
   | mat("control_surface", color=(0.39, 0.44, 0.49), metallic=0.52, roughness=0.46)
 
-f16_left_leading_root = extrude2d([
-  (-0.70, 1.18), (-1.65, 0.40), (-1.36, -0.82), (-0.82, -0.48)
-], -0.13, -0.10)
-  | mat("leading_edge_root", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.44)
-
-f16_right_leading_root = extrude2d([
-  (0.70, 1.18), (1.65, 0.40), (1.36, -0.82), (0.82, -0.48)
-], -0.13, -0.10)
-  | mat("leading_edge_root", color=(0.47, 0.52, 0.57), metallic=0.52, roughness=0.44)
-
-f16_left_pylon_inner = box(0.18, 1.24, 0.28, at=(-1.75, -0.62, -0.25))
+# Four simple under-wing pylons at the correct left/right stations.
+f16_left_pylon_inner = box(0.17, 1.08, 0.25, at=(-1.72, -1.58, -0.25))
   | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
 
-f16_right_pylon_inner = box(0.18, 1.24, 0.28, at=(1.75, -0.62, -0.25))
+f16_right_pylon_inner = box(0.17, 1.08, 0.25, at=(1.72, -1.58, -0.25))
   | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
 
-f16_left_pylon_outer = box(0.15, 0.94, 0.22, at=(-3.45, -1.16, -0.22))
+f16_left_pylon_outer = box(0.14, 0.82, 0.20, at=(-3.42, -2.43, -0.23))
   | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
 
-f16_right_pylon_outer = box(0.15, 0.94, 0.22, at=(3.45, -1.16, -0.22))
+f16_right_pylon_outer = box(0.14, 0.82, 0.20, at=(3.42, -2.43, -0.23))
   | mat("pylon_gray", color=(0.39, 0.44, 0.49), metallic=0.56, roughness=0.42)
 
-f16_nose_gear_strut = cyl(0.055, 0.78, at=(0, 1.42, -0.98))
+# Landing gear: wheelbase approximately 4.0 m; main wheel track approximately 2.36 m.
+f16_nose_gear_strut = cyl(0.045, 0.78, at=(0, 1.82, -1.00))
   | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
 
-f16_nose_wheel = cyl(0.20, 0.15, axis=x, at=(0, 1.42, -1.39))
-  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+f16_nose_wheel = cyl(0.19, 0.14, axis=x, at=(0, 1.82, -1.43))
+  | mat("rubber", color=(0.035, 0.04, 0.045), metallic=0.02, roughness=0.92)
 
-f16_nose_gear_door = box(0.42, 0.72, 0.045, at=(0, 1.48, -0.72))
+f16_nose_gear_door = box(0.38, 0.68, 0.045, at=(0, 1.84, -0.70))
   | mat("gear_door", color=(0.48, 0.53, 0.58), metallic=0.52, roughness=0.47)
 
-f16_left_main_gear_strut = cyl(0.065, 0.80, at=(-0.98, -1.58, -0.98))
+f16_left_main_gear_strut = cyl(0.060, 0.86, at=(-0.94, -2.18, -0.98))
   | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
 
-f16_right_main_gear_strut = cyl(0.065, 0.80, at=(0.98, -1.58, -0.98))
+f16_right_main_gear_strut = cyl(0.060, 0.86, at=(0.94, -2.18, -0.98))
   | mat("landing_gear_steel", color=(0.32, 0.36, 0.40), metallic=0.82, roughness=0.28)
 
-f16_left_main_wheel = cyl(0.31, 0.18, axis=x, at=(-1.18, -1.66, -1.39))
-  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+f16_left_main_wheel = cyl(0.30, 0.18, axis=x, at=(-1.18, -2.18, -1.42))
+  | mat("rubber", color=(0.035, 0.04, 0.045), metallic=0.02, roughness=0.92)
 
-f16_right_main_wheel = cyl(0.31, 0.18, axis=x, at=(1.18, -1.66, -1.39))
-  | mat("rubber", color=(0.045, 0.05, 0.055), metallic=0.02, roughness=0.92)
+f16_right_main_wheel = cyl(0.30, 0.18, axis=x, at=(1.18, -2.18, -1.42))
+  | mat("rubber", color=(0.035, 0.04, 0.045), metallic=0.02, roughness=0.92)
 
-f16_left_gear_door = box(0.72, 0.92, 0.055, at=(-0.75, -1.56, -0.68))
+f16_left_gear_door = box(0.58, 0.82, 0.045, at=(-0.66, -2.12, -0.69))
   | mat("gear_door", color=(0.46, 0.51, 0.56), metallic=0.52, roughness=0.47)
 
-f16_right_gear_door = box(0.72, 0.92, 0.055, at=(0.75, -1.56, -0.68))
+f16_right_gear_door = box(0.58, 0.82, 0.045, at=(0.66, -2.12, -0.69))
   | mat("gear_door", color=(0.46, 0.51, 0.56), metallic=0.52, roughness=0.47)
 
-f16_left_airbrake_panel = extrude2d([
-  (-0.12, -4.76), (-0.72, -5.52), (-0.46, -5.78), (-0.08, -5.16)
-], 0.02, 0.055)
-  | mat("airbrake", color=(0.36, 0.41, 0.46), metallic=0.58, roughness=0.42)
+# Dorsal antenna and pitot probe.
+f16_dorsal_antenna = box(0.10, 0.38, 0.12, at=(0, -3.62, 0.60))
+  | mat("antenna_gray", color=(0.27, 0.31, 0.35), metallic=0.56, roughness=0.43)
 
-f16_right_airbrake_panel = extrude2d([
-  (0.12, -4.76), (0.72, -5.52), (0.46, -5.78), (0.08, -5.16)
-], 0.02, 0.055)
-  | mat("airbrake", color=(0.36, 0.41, 0.46), metallic=0.58, roughness=0.42)
-
-f16_dorsal_antenna = box(0.12, 0.42, 0.16, at=(0, -3.42, 0.68))
-  | mat("antenna_gray", color=(0.28, 0.32, 0.36), metallic=0.56, roughness=0.43)
-
-f16_probe = cyl(0.018, 0.52, axis=y, at=(0, 7.43, 0.04))
+f16_probe = cyl(0.014, 0.34, axis=y, at=(0, 7.43, 0.025))
   | mat("probe_steel", color=(0.28, 0.31, 0.34), metallic=0.85, roughness=0.25)
