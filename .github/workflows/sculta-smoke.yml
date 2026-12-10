@@ -42,9 +42,10 @@ jobs:
           npx --yes sculta-3d@0.4.6 render --scene --view iso --size 1200 --out F16C-iso.png model.sculta
           npx --yes sculta-3d@0.4.6 render --scene --view top --size 1200 --out F16C-top.png model.sculta
           npx --yes sculta-3d@0.4.6 render --scene --view right --size 1200 --out F16C-side.png model.sculta
-          npx --yes sculta-3d@0.4.6 render --scene --view front --size 1200 --out F16C-front.png model.sculta
+          npx --yes sculta-3d@0.4.6 render --scene --view front --size 1200 --out F16C-tail.png model.sculta
+          npx --yes sculta-3d@0.4.6 render --scene --view back --size 1200 --out F16C-nose.png model.sculta
           npx --yes sculta-3d@0.4.6 draw --scene --out F16C-blueprint.svg model.sculta
-          for file in F16C.glb F16C-iso.png F16C-top.png F16C-side.png F16C-front.png F16C-blueprint.svg; do
+          for file in F16C.glb F16C-iso.png F16C-top.png F16C-side.png F16C-tail.png F16C-nose.png F16C-blueprint.svg; do
             test -s "$file"
             printf 'PASS: %s (%s bytes)\n' "$file" "$(wc -c < "$file")" | tee -a build.log
           done
@@ -60,7 +61,8 @@ jobs:
             sculta-trial/F16C-iso.png
             sculta-trial/F16C-top.png
             sculta-trial/F16C-side.png
-            sculta-trial/F16C-front.png
+            sculta-trial/F16C-tail.png
+            sculta-trial/F16C-nose.png
             sculta-trial/F16C-blueprint.svg
             sculta-trial/build.log
           if-no-files-found: warn
