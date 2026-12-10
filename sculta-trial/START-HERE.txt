@@ -1,0 +1,1 @@
+This commit triggers the isolated Sculta smoke-test workflow. Open the Actions tab to inspect the run and its exported files.
