@@ -52,7 +52,7 @@ f16_vertical_fin = extrude2d([
   | rot(0, 90, 0)
   | mat("F16_fin_gray", color=(0.43, 0.48, 0.53), metallic=0.56, roughness=0.43)
 
-f16_canopy = sphere(1, segs=28, rings=18)
+f16_canopy = sphere(1, segs=28)
   | scale(0.62, 1.46, 0.59)
   | move(0, 2.48, 0.57)
   | mat("smoked_canopy", color=(0.055, 0.12, 0.18), metallic=0.32, roughness=0.18, alpha=0.88, transmission=0.22, ior=1.45)
