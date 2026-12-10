@@ -74,7 +74,7 @@ f16_nose_radome = cone(0.26, 0.018, 0.78)
 f16_engine_nozzle = cyl(0.57, 0.48, axis=y, at=(0, -7.23, 0))
   | mat("dark_titanium_nozzle", color=(0.16, 0.18, 0.20), metallic=0.88, roughness=0.30)
 
-f16_nozzle_lip = torus(0.51, 0.055, segs=32, rings=12)
+f16_nozzle_lip = torus(0.51, 0.055, segs=32)
   | rot(-90, 0, 0)
   | move(0, -7.47, 0)
   | mat("nozzle_lip", color=(0.34, 0.37, 0.40), metallic=0.92, roughness=0.24)
